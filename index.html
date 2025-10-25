@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Âu Lạc - Trang Chủ</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body{font-family: system-ui, -apple-system, Arial; max-width:900px;margin:20px auto;padding:0 16px}
+    header{display:flex;align-items:center;gap:12px}
+    form{margin:16px 0;padding:12px;border:1px solid #ddd;border-radius:8px}
+    .post{border:1px solid #eee;padding:8px;margin:8px 0;border-radius:6px}
+    .post img{max-width:360px;display:block;margin-top:8px}
+    .posts{margin-top:18px}
+    .meta{color:#666;font-size:13px}
+    #status{font-size:14px}
+    .site-title{ text-align:center; font-weight:700; margin:12px 0 18px 0; color:#1b1b1b; font-family: 'Segoe UI', Roboto, system-ui, -apple-system; font-size: clamp(28px, 6vw, 64px); letter-spacing: 0.5px }
+    .site-title .site-link{ display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:inherit }
+    .site-title .logo{ width:1.1em; height:1.1em; display:inline-block; flex:0 0 auto }
+    @media (max-width:480px){ .site-title{ margin:10px 0 12px 0; font-size: clamp(24px, 10vw, 40px) } }
+  </style>
+  <!-- Big centered site title (clickable, with small logo) -->
+  <div class="site-title">
+    <a class="site-link" href="/" title="Âu Lạc - Home">
+      <!-- small circular logo (inline SVG) -->
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#e52e71"/></linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#g)" />
+          <text x="32" y="38" text-anchor="middle" font-family="Segoe UI, Roboto, system-ui" font-size="22" fill="#fff">Â</text>
+        </svg>
+      </span>
+      <span>Âu Lạc</span>
+    </a>
+  </div>
+
+  <!-- Onboarding quiz modal (first-visit) -->
+  <div id="quizModal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:9999">
+    <div role="dialog" aria-modal="true" aria-labelledby="quizTitle" style="background:#fff;max-width:520px;width:92%;padding:18px;border-radius:8px;margin:auto;box-shadow:0 6px 24px rgba(0,0,0,0.2)">
+      <h2 id="quizTitle" style="margin-top:0;font-size:20px">Trả lời câu hỏi để tiếp tục</h2>
+      <p style="margin:8px 0 14px">Hoàng Sa và Trường Sa là của ai?</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button id="quizOpt1" style="flex:1;padding:10px;border-radius:6px;border:1px solid #2b8cff;background:#2b8cff;color:#fff;font-weight:600">Việt Nam</button>
+        <button id="quizOpt2" style="flex:1;padding:10px;border-radius:6px;border:1px solid #ddd;background:#fff;color:#333">Trung Cộng</button>
+      </div>
+      <p id="quizMsg" style="color:#b00;margin-top:12px;min-height:20px"></p>
+      <div style="display:flex;justify-content:space-between;margin-top:12px">
+        <a id="learnMore" href="https://vi.wikipedia.org/wiki/Qu%E1%BA%A7n_%C4%91%E1%BB%8B_Ho%C3%A0ng_Sa" target="_blank" rel="noopener" style="color:#0366d6">Tìm hiểu thêm</a>
+        <button id="quizClose" style="background:transparent;border:0;color:#666;text-decoration:underline;cursor:pointer">Đóng (không được phép)</button>
+      </div>
+    </div>
+  </div>
+
+  <section style="display:flex;gap:18px;align-items:flex-start">
+    <aside style="flex:0 0 280px">
+      <div style="border:1px solid #ddd;padding:12px;border-radius:8px;background:#fafafa">
+  <h3>Bản Đăng</h3>
+        <div id="sidebar-list">
+          <!-- User will provide items to populate this box -->
+          <p style="color:#666">(Bình luận và đăng ở đây)</p>
+        </div>
+        <hr />
+        <div style="margin-top:8px">
+          <form id="postForm">
+            <div>
+              <label>Họ tên: <input name="name" placeholder="Ẩn Danh" /></label>
+            </div>
+            <div style="margin-top:8px">
+              <label>Bình luận:</label><br />
+              <textarea name="comment" rows="3" style="width:100%" placeholder="Nội dung"></textarea>
+            </div>
+            <div style="margin-top:8px">
+              <label>Ảnh: <input type="file" name="image" accept="image/*" /></label>
+            </div>
+            <div style="margin-top:8px">
+              <label>Chủ đề: 
+                <select name="topic">
+                  <option value="">-- Chọn chủ đề --</option>
+                  <option value="Wibu">Wibu</option>
+                  <option value="Âm Nhạc">Âm Nhạc</option>
+                  <option value="Phim Hay">Phim Hay</option>
+                  <option value="Lịch Sử">Lịch Sử</option>
+                  <option value="Báo">Báo</option>
+                  <option value="Đồ Ăn">Đồ Ăn</option>
+                  <option value="Trò Chơi">Trò Chơi</option>
+                </select>
+              </label>
+            </div>
+            <div style="margin-top:8px">
+              <button type="submit">Đăng</button>
+              <button type="button" id="refreshBtn">Làm mới</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <main style="flex:1">
+      <!-- status area (server offline / saved locally messages) -->
+      <div id="status" aria-live="polite" role="status" style="margin-bottom:8px;color:#333;font-size:14px"></div>
+      <div class="posts" id="posts"></div>
+    </main>
+  </section>
+
+  <footer style="max-width:900px;margin:24px auto;color:#444;font-size:13px">
+    <p>Official site: <a href="https://www.aulac.org" target="_blank" rel="noopener">https://www.aulac.org</a></p>
+  </footer>
+
+  <script>
+    // Hardened client startup: wait for DOM ready, guard element access, make showStatus resilient.
+    document.addEventListener('DOMContentLoaded', () => {
+      // Client script: topics, fetch posts, submit posts, and local/offline fallback
+  const TOPICS = ['All','Wibu','Âm Nhạc','Phim Hay','Lịch Sử','Báo','Đồ Ăn','Trò Chơi'];
+      let activeTopic = null; // null = all
+
+      function escapeHtml(s){
+        if(!s) return '';
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      function renderSidebar(){
+        const box = document.getElementById('sidebar-list');
+        if (!box) return;
+        box.innerHTML = '';
+        // sidebar will show Topics only (no duplicate static links)
+
+        const ul = document.createElement('ul');
+        ul.style.listStyle = 'none'; ul.style.padding = '0';
+        TOPICS.forEach(t => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#'; a.textContent = t;
+          a.dataset.role = 'topic';
+          a.style.display = 'inline-block'; a.style.padding = '6px 8px'; a.style.borderRadius = '4px'; a.style.margin = '4px 0';
+          a.style.color = '#0366d6';
+          a.onclick = (ev)=>{ ev.preventDefault(); selectTopic(t); };
+          li.appendChild(a); ul.appendChild(li);
+        });
+        box.appendChild(ul);
+        updateActiveTopicUI();
+      }
+
+      function selectTopic(t){
+        if (!t || t === 'All') activeTopic = null; else activeTopic = t;
+        updateActiveTopicUI();
+        fetchPosts();
+      }
+
+      function updateActiveTopicUI(){
+        const box = document.getElementById('sidebar-list');
+        if (!box) return;
+        Array.from(box.querySelectorAll('a[data-role="topic"]')).forEach(a=>{
+          if ((activeTopic===null && a.textContent==='All') || (a.textContent===activeTopic)){
+            a.style.background='#0366d6'; a.style.color='#fff';
+          } else { a.style.background='transparent'; a.style.color='#0366d6'; }
+        });
+      }
+
+      // Fetch posts from server if available, merge with local posts saved in localStorage
+      async function fetchPosts(){
+        const container = document.getElementById('posts');
+        if (!container) return;
+        container.innerHTML = '';
+        let serverPosts = [];
+        let offline = false;
+        try{
+          const url = '/api/posts' + (activeTopic ? ('?topic=' + encodeURIComponent(activeTopic)) : '');
+          const res = await fetch(url);
+          if (res.ok) serverPosts = await res.json(); else { console.warn('GET /api/posts returned', res.status); offline = true; }
+        }catch(e){ console.warn('Could not reach server /api/posts', e && e.message); offline = true; }
+
+        const local = readLocalPosts();
+        if (offline) showStatus('Server unavailable — using local posts only'); else showStatus('');
+
+        const posts = (serverPosts || []).concat(local || []);
+        posts.sort((a,b) => (b.ts||0) - (a.ts||0));
+
+        posts.forEach(p => {
+          const el = document.createElement('div'); el.className = 'post';
+          const time = p.ts ? new Date(p.ts).toLocaleString() : '(local)';
+          el.innerHTML = `<div class="meta"><strong>${escapeHtml(p.name)}</strong> — ${time}` + (p.topic ? ` — <em>${escapeHtml(p.topic)}</em>` : '') + `</div><div>${escapeHtml(p.comment)}</div>`;
+          if (p.image){ const img = document.createElement('img'); img.src = p.image; img.alt = 'uploaded image'; el.appendChild(img); }
+          container.appendChild(el);
+        });
+      }
+
+      // safe wiring for post form submit
+      const postForm = document.getElementById('postForm');
+      if (postForm) {
+        postForm.addEventListener('submit', async (ev)=>{
+          ev.preventDefault();
+          const form = ev.target; const fd = new FormData(form);
+          const btn = form.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
+          const name = form.name && form.name.value ? form.name.value : 'Anonymous';
+          const comment = form.comment && form.comment.value ? form.comment.value : '';
+          const topic = form.topic && form.topic.value ? form.topic.value : '';
+          const fileInput = form.querySelector('input[type=file][name=image]');
+          const file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
+          try{
+            const res = await fetch('/api/post', { method: 'POST', body: fd });
+            const text = await res.text(); console.log('POST /api/post', res.status, res.statusText, 'len', (text||'').length);
+            let data; try { data = JSON.parse(text); } catch (e){ data = { ok:false, error: text || null }; }
+            if (res.ok && data && data.ok){ form.reset(); await fetchPosts(); }
+            else {
+              const msg = (data && data.error) ? data.error : (text ? text : `HTTP ${res.status} ${res.statusText}`);
+              console.error('Upload failed:', { status: res.status, body: text });
+              const useLocal = confirm('Upload failed: ' + msg + '\n\nSave locally?');
+              if (useLocal){ await saveLocalPost({ name, comment, file, topic }); form.reset(); await fetchPosts(); } else { alert('Post not saved.'); }
+            }
+          }catch(e){
+            console.warn('Network error when posting, fallback to local save:', e && e.message);
+            const useLocal = confirm('Network error: ' + (e && e.message) + '\n\nSave locally?');
+            if (useLocal){ await saveLocalPost({ name, comment, file, topic }); form.reset(); await fetchPosts(); }
+          } finally { if (btn) btn.disabled = false; }
+        });
+      } else {
+        console.warn('postForm element not found — submit disabled');
+      }
+
+      // localStorage helpers
+      function readLocalPosts(){ try{ const raw = localStorage.getItem('aulac_local_posts'); return raw ? JSON.parse(raw) : []; }catch(e){ return []; } }
+      function writeLocalPosts(arr){ try{ localStorage.setItem('aulac_local_posts', JSON.stringify(arr)); }catch(e){ console.error('Could not write local posts', e); } }
+      async function saveLocalPost({ name='Anonymous', comment='', file=null, topic='' }){
+        let image=null; if (file){ try{ image = await readFileAsDataURL(file); }catch(e){ console.warn('Could not read file', e); } }
+        const posts = readLocalPosts(); const post = { id:'local-'+Date.now(), name:String(name).slice(0,80), comment:String(comment).slice(0,2000), topic:String(topic).slice(0,80), image, ts: Date.now() };
+        posts.push(post); writeLocalPosts(posts); showStatus('Saved locally (offline)');
+      }
+      function readFileAsDataURL(file){ return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(file); }); }
+
+      function showStatus(msg){ const el=document.getElementById('status'); if (!el) return; el.textContent = msg || ''; }
+
+      // Onboarding quiz logic (friendly retry)
+      const QUIZ_KEY = 'aulac_quiz_pass_v1';
+      function hasPassedQuiz(){ try{ return localStorage.getItem(QUIZ_KEY) === '1'; }catch(e){ return false; } }
+      function setPassedQuiz(){ try{ localStorage.setItem(QUIZ_KEY,'1'); }catch(e){} }
+
+      function openQuizModal(){ const m = document.getElementById('quizModal'); if (!m) return; m.style.display='flex'; m.setAttribute('aria-hidden','false'); }
+      function closeQuizModal(){ const m = document.getElementById('quizModal'); if (!m) return; m.style.display='none'; m.setAttribute('aria-hidden','true'); }
+
+      function initQuiz(){
+        const opt1 = document.getElementById('quizOpt1');
+        const opt2 = document.getElementById('quizOpt2');
+        const msg = document.getElementById('quizMsg');
+        const close = document.getElementById('quizClose');
+        if (!opt1 || !opt2 || !msg) return;
+
+        opt1.addEventListener('click', ()=>{
+          // correct
+          setPassedQuiz();
+          closeQuizModal();
+          showStatus('Chào mừng — bạn đã vượt qua câu hỏi!');
+        });
+
+        opt2.addEventListener('click', ()=>{
+          // wrong (friendly)
+          msg.textContent = 'Sai — câu trả lời chưa chính xác. Vui lòng thử lại hoặc đọc thêm.';
+        });
+
+        if (close) close.addEventListener('click', ()=>{
+          // Do not allow closing to bypass quiz; show polite message
+          msg.textContent = 'Bạn cần trả lời câu hỏi để tiếp tục. Chọn "Việt Nam" để tiếp tục.';
+        });
+      }
+
+      // wire refresh button and init
+      const refreshBtn = document.getElementById('refreshBtn'); if (refreshBtn) refreshBtn.addEventListener('click', fetchPosts);
+      renderSidebar();
+      // show quiz if not passed
+      initQuiz();
+      if (!hasPassedQuiz()){
+        openQuizModal();
+      }
+      fetchPosts();
+    });
+  </script>
+</body>
+</html>
+

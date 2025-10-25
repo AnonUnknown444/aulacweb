@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AuLac Admin</title>
+  <style>
+    body{font-family:system-ui, -apple-system, Arial;padding:16px;max-width:1000px;margin:0 auto}
+    .col{display:flex;gap:16px}
+    textarea{width:100%;height:400px;font-family:monospace}
+    .hidden{display:none}
+    .btn{padding:8px 12px;border-radius:6px;border:1px solid #ccc;background:#f5f5f5}
+  </style>
+</head>
+<body>
+  <h1>AuLac Admin</h1>
+  <div id="status"></div>
+
+  <div id="auth">
+    <h2 id="authTitle">Sign up (first-time)</h2>
+    <div>
+      <label>Username: <input id="username" value="admin" /></label>
+    </div>
+    <div>
+      <label>Password: <input id="password" type="password" /></label>
+    </div>
+    <div style="margin-top:8px">
+      <button id="signupBtn" class="btn">Sign up</button>
+      <button id="loginBtn" class="btn">Log in</button>
+    </div>
+  </div>
+
+  <div id="editorArea" class="hidden">
+    <div style="margin-top:12px">
+      <button id="logoutBtn" class="btn">Log out</button>
+      <button id="refreshSiteBtn" class="btn">Reload site source</button>
+      <button id="saveSiteBtn" class="btn">Save site</button>
+    </div>
+    <div style="margin-top:12px">
+      <textarea id="siteContent"></textarea>
+    </div>
+    <div id="editorMsg" style="color:green;margin-top:8px"></div>
+  </div>
+
+  <script>
+    const status = document.getElementById('status');
+    const authTitle = document.getElementById('authTitle');
+    const signupBtn = document.getElementById('signupBtn');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const editorArea = document.getElementById('editorArea');
+    const siteContent = document.getElementById('siteContent');
+    const refreshSiteBtn = document.getElementById('refreshSiteBtn');
+    const saveSiteBtn = document.getElementById('saveSiteBtn');
+    const editorMsg = document.getElementById('editorMsg');
+
+    async function check(){
+      try{
+        const res = await fetch('/admin/check');
+        const j = await res.json();
+        if (j.ok){ showEditor(); } else { showAuth(); }
+      }catch(e){ showAuth(); }
+    }
+
+    function showAuth(){ document.getElementById('auth').style.display='block'; editorArea.classList.add('hidden'); authTitle.textContent='Sign up (first-time) or Log in'; }
+    function showEditor(){ document.getElementById('auth').style.display='none'; editorArea.classList.remove('hidden'); loadSite(); }
+
+    signupBtn.addEventListener('click', async ()=>{
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if (!password) return alert('Password required');
+      const res = await fetch('/admin/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username,password})});
+      const j = await res.json();
+      if (j.ok){ status.textContent='Signup successful — you are admin now.'; showEditor(); }
+      else alert('Signup failed: '+(j.error||'unknown'));
+    });
+
+    loginBtn.addEventListener('click', async ()=>{
+      const password = document.getElementById('password').value;
+      if (!password) return alert('Password required');
+      const res = await fetch('/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password})});
+      const j = await res.json();
+      if (j.ok){ status.textContent='Login successful'; showEditor(); }
+      else alert('Login failed: '+(j.error||'unknown'));
+    });
+
+    logoutBtn.addEventListener('click', async ()=>{
+      await fetch('/admin/logout',{method:'POST'});
+      status.textContent='Logged out'; showAuth();
+    });
+
+    async function loadSite(){
+      editorMsg.textContent='';
+      try{
+        const res = await fetch('/admin/site');
+        const j = await res.json();
+        if (j.ok){ siteContent.value = j.content; } else alert('Could not load site: '+(j.error||'unknown'));
+      }catch(e){ alert('Error loading site: '+e.message); }
+    }
+    refreshSiteBtn.addEventListener('click', loadSite);
+
+    saveSiteBtn.addEventListener('click', async ()=>{
+      const content = siteContent.value;
+      const res = await fetch('/admin/save-site',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({content})});
+      const j = await res.json();
+      if (j.ok){ editorMsg.textContent='Saved successfully.'; setTimeout(()=>editorMsg.textContent='',3000); } else alert('Save failed: '+(j.error||'unknown'));
+    });
+
+    check();
+  </script>
+</body>
+</html>
